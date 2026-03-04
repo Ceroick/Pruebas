@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vademécum Clínico - Neuropsicofarmacología</title>
+    <style>
+        :root {
+            --bg-base: #0a0a0a;
+            --bg-surface: #171717;
+            --bg-surface-hover: #262626;
+            --text-primary: #f5f5f5;
+            --text-secondary: #a3a3a3;
+            --accent: #3b82f6;
+            --accent-hover: #2563eb;
+            --danger: #ef4444;
+            --success: #10b981;
+            --border: #333333;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.5;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; }
+        
+        header { border-bottom: 1px solid var(--border); padding-bottom: 15px; margin-bottom: 25px; }
+        h1 { font-weight: 300; margin: 0; font-size: 2rem; letter-spacing: -0.5px; }
+        
+        /* Navegación */
+        .tabs { display: flex; gap: 10px; margin-bottom: 25px; }
+        .tab-btn {
+            background: transparent; border: 1px solid var(--border); color: var(--text-secondary);
+            font-size: 1rem; cursor: pointer; padding: 10px 25px;
+            border-radius: 6px; transition: all 0.2s ease; font-weight: 500;
+        }
+        .tab-btn.active { background: var(--bg-surface); color: var(--accent); border-color: var(--accent); }
+        .tab-btn:hover:not(.active) { color: var(--text-primary); border-color: #555; }
+        
+        .section { display: none; animation: fadeIn 0.4s ease; }
+        .section.active { display: block; }
+
+        /* Controles */
+        .controls { display: flex; gap: 15px; margin-bottom: 25px; flex-wrap: wrap; align-items: center; }
+        select, button.action-btn {
+            background-color: var(--bg-surface); color: var(--text-primary);
+            border: 1px solid var(--border); padding: 10px 15px;
+            border-radius: 6px; font-size: 0.95rem; cursor: pointer; outline: none;
+        }
+        select:focus { border-color: var(--accent); }
+        button.action-btn { background-color: var(--accent); color: white; border: none; font-weight: 600; }
+        button.action-btn:hover { background-color: var(--accent-hover); }
+        button.action-btn.secondary { background-color: transparent; border: 1px solid var(--border); color: var(--text-primary); }
+        button.action-btn.secondary:hover { background-color: var(--bg-surface-hover); }
+
+        /* Grid de Fármacos */
+        .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+        .card {
+            background: var(--bg-surface); border-radius: 10px; padding: 20px;
+            border: 1px solid var(--border); border-top: 4px solid var(--accent);
+            display: flex; flex-direction: column; transition: transform 0.2s;
+        }
+        .card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.5); }
+        .card-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; border-bottom: 1px solid var(--border); padding-bottom: 10px;}
+        .card-header h3 { margin: 0; font-size: 1.3rem; color: var(--text-primary); }
+        .card-class { font-size: 0.8rem; color: var(--accent); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; }
+        
+        .reveal-btn { 
+            width: 100%; margin-top: auto; padding: 10px; background: #2a2a2a; 
+            border: none; color: var(--text-primary); border-radius: 6px; cursor: pointer; font-weight: 500; transition: background 0.2s;
+        }
+        .reveal-btn:hover { background: #3a3a3a; }
+        
+        .hidden-content { display: none; margin-top: 15px; font-size: 0.9rem; color: #d4d4d4; }
+        .hidden-content.show { display: block; }
+        .data-row { margin-bottom: 8px; }
+        .data-label { color: var(--text-secondary); font-weight: 600; }
+        .alert-box { margin-top: 12px; padding: 10px; background: rgba(239, 68, 68, 0.1); border-left: 3px solid var(--danger); border-radius: 4px; color: #fca5a5; font-size: 0.85rem;}
+
+        /* Zona de Práctica */
+        .quiz-panel { max-width: 800px; margin: 0 auto; background: var(--bg-surface); padding: 30px; border-radius: 10px; border: 1px solid var(--border); }
+        .quiz-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .q-text { font-size: 1.25rem; margin-bottom: 25px; font-weight: 500; line-height: 1.4; }
+        .options-grid { display: flex; flex-direction: column; gap: 10px; }
+        .opt-btn { 
+            background: var(--bg-base); color: var(--text-primary); border: 1px solid var(--border); 
+            padding: 15px 20px; border-radius: 8px; text-align: left; font-size: 1rem; cursor: pointer; transition: 0.2s;
+        }
+        .opt-btn:hover:not(:disabled) { background: var(--bg-surface-hover); border-color: #555; }
+        .opt-btn:disabled { cursor: default; }
+        .opt-btn.correct { background: rgba(16, 185, 129, 0.2); border-color: var(--success); color: #34d399; }
+        .opt-btn.wrong { background: rgba(239, 68, 68, 0.2); border-color: var(--danger); color: #fca5a5; }
+        .feedback-area { margin-top: 20px; padding: 15px; border-radius: 8px; display: none; font-weight: 500; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Vademécum Clínico</h1>
+        <div style="color: var(--text-secondary); font-size: 0.9rem; margin-top: 5px;">Guía de Psicofármacos adaptada al mercado colombiano</div>
+    </header>
+    
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('estudio')">📚 Consulta y Estudio</button>
+        <button class="tab-btn" onclick="switchTab('practica')">⚡ Casos y Mecanismos</button>
+    </div>
+
+    <div id="estudio" class="section active">
+        <div class="controls">
+            <select id="filter-family" onchange="renderCards()">
+                <option value="all">Todas las Familias Farmacológicas</option>
+                <option value="Antidepresivo ISRS">Antidepresivos ISRS</option>
+                <option value="Antidepresivo Atípico">Antidepresivos Atípicos (SARI / NDRI)</option>
+                <option value="Antipsicótico Típico">Antipsicóticos Típicos</option>
+                <option value="Antipsicótico Atípico">Antipsicóticos Atípicos</option>
+                <option value="Benzodiacepina">Ansiolíticos e Hipnóticos (Benzos)</option>
+                <option value="Estabilizador">Estabilizadores del Ánimo / Anticonvulsivantes</option>
+            </select>
+            <button class="action-btn secondary" onclick="toggleAllCards()" id="toggle-all-btn">Mostrar toda la información</button>
+        </div>
+        <div class="grid" id="cards-container"></div>
+    </div>
+
+    <div id="practica" class="section">
+        <div class="quiz-panel">
+            <div class="quiz-header">
+                <span style="color: var(--text-secondary); font-size: 0.9rem;" id="q-counter">Pregunta aleatoria</span>
+                <button class="action-btn" onclick="generateRandomQuestion()">Siguiente Pregunta ➔</button>
+            </div>
+            <div id="quiz-content">
+                <div class="q-text" id="q-text">Haz clic en "Siguiente Pregunta" para evaluar tus conocimientos clínicos.</div>
+                <div class="options-grid" id="q-options"></div>
+                <div class="feedback-area" id="q-feedback"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Base de datos completa extraída estrictamente del documento fuente suministrado
+    const drugs = [
+        // ANTIDEPRESIVOS
+        { name: "Fluoxetina", family: "Antidepresivo ISRS", class: "ISRS", mech: "Inhibición selectiva del SERT. Adicionalmente posee propiedades antagonistas del receptor 5HT2C[cite: 6].", pres: "Marcas: PROZAC, MOLTOBEN, FLUOXETINA. Cap 20mg, sol oral[cite: 7].", dose: "Inicial: 10-20 mg/día. Máxima: 80 mg/día [cite: 8].", alert: "Riesgo de suicidio (jóvenes), empeoramiento en control de glicemia, alto riesgo de síndrome serotoninérgico con IMAOs[cite: 10]." },
+        { name: "Sertralina", family: "Antidepresivo ISRS", class: "ISRS", mech: "Inhibición del SERT, inhibición débil DAT, fijación a receptores sigma-1 (útil en depresión con síntomas psicóticos)[cite: 11, 12].", pres: "Marcas: ZOLOFT, SERTRANQUIL. Tab 25, 50, 100 mg[cite: 13, 14].", dose: "Inicial: 25-50 mg/día. Máx usual: 200 mg/día [cite: 13, 14].", alert: "Síndrome serotoninérgico, riesgo de ideación suicida[cite: 14, 15]." },
+        { name: "Escitalopram", family: "Antidepresivo ISRS", class: "ISRS", mech: "Inhibición selectiva del SERT. Enantiómero S puro del citalopram, elimina propiedades antihistamínicas[cite: 16].", pres: "Marcas: LEXAPRO, LEXPRAM. Tab 10 y 20 mg[cite: 17].", dose: "Inicial: 10 mg/día. Máxima: 20-30 mg/día [cite: 18].", alert: "Riesgo suicida al inicio, síndrome serotoninérgico[cite: 19]." },
+        { name: "Trazodona", family: "Antidepresivo Atípico", class: "SARI", mech: "Dosis bajas: antagonista 5HT2A, H1, a1. Dosis altas: satura SERT y antagoniza 5HT2C[cite: 21, 22].", pres: "Marcas: TRITTICO. Tab 50, 100 mg; Lib sost 150 mg[cite: 23].", dose: "Insomnio: 25-50 mg. Depresión máx: 400 mg/día [cite: 24, 25].", alert: "Priapismo (urgencia), hipotensión ortostática severa, arritmias[cite: 26]." },
+        { name: "Bupropion", family: "Antidepresivo Atípico", class: "NDRI", mech: "Inhibición moderada NET y DAT. Efecto activador, carece de efectos serotoninérgicos[cite: 28].", pres: "Marcas: WELLBUTRIN XL, ODRANAL. Tab lib prolongada 150 y 300 mg[cite: 28, 29].", dose: "Inicial: 150 mg. Máxima: 300 mg/día[cite: 29, 30].", alert: "Disminución del umbral epiléptico. Contraindicado en historia convulsiva[cite: 31, 32]." },
+        
+        // ANTIPSICÓTICOS
+        { name: "Haloperidol", family: "Antipsicótico Típico", class: "1ra Gen (Típico)", mech: "Bloqueo potente de receptores dopaminérgicos D2. Baja afinidad H1 y muscarínicos[cite: 35].", pres: "Marcas: HALOPIDOL. Tab 5, 10mg; Sol iny depósito 50mg/ml[cite: 36].", dose: "Oral inicial: 0.5-5 mg. Máx oral: 30 mg/día [cite: 37, 38].", alert: "Síntomas extrapiramidales (EPS), Síndrome Neuroléptico Maligno, QT largo[cite: 39]." },
+        { name: "Risperidona", family: "Antipsicótico Atípico", class: "2da Gen (Atípico)", mech: "Antagonista combinado 5HT2A y D2. Afinidad a1[cite: 40, 41].", pres: "Marcas: RISPERDAL. Tab 1,2,3,4 mg; Sol oral 1mg/ml[cite: 41, 42].", dose: "Inicial: 2 mg/día. Rango: 4-8 mg/día [cite: 43, 44].", alert: "Alta incidencia de hiperprolactinemia y riesgo EPS dosis-dependiente[cite: 45]." },
+        { name: "Olanzapina", family: "Antipsicótico Atípico", class: "2da Gen (Atípico)", mech: "Antagonista 5HT2A, D2. Potente antagonismo 5HT2C, H1, muscarínicos y a1[cite: 46, 47].", pres: "Marcas: ZYPREXA. Tab 5, 10 mg; inyectable 10 mg[cite: 48, 49].", dose: "Inicial: 10-15 mg/día. Rango: 5-20 mg/día [cite: 49, 50].", alert: "Alto riesgo de síndrome metabólico, dislipidemia severa, diabetes tipo 2[cite: 51]." },
+        { name: "Quetiapina", family: "Antipsicótico Atípico", class: "2da Gen (Atípico)", mech: "Antagonista 5HT2A, D2. Metabolito norquetiapina inhibe NET y antagoniza 5HT2C (perfil antidepresivo)[cite: 52].", pres: "Marcas: SEROQUEL, QUETIDIN XR. Tab 25-300 mg[cite: 53].", dose: "Inicial: 50 mg. Esquizofrenia/manía: hasta 400-800 mg/día [cite: 54, 55].", alert: "Riesgo cardiometabólico, hipotensión ortostática, cataratas[cite: 56]." },
+        { name: "Clozapina", family: "Antipsicótico Atípico", class: "2da Gen (Atípico)", mech: "Antagonista 5HT2A/D2 múltiple. 'Gold Standard' en esquizofrenia refractaria[cite: 58].", pres: "Marcas: LEPONEX, CLOZAPINA. Tab 25, 100 mg[cite: 59].", dose: "Inicial: 12.5 mg. Máxima: 900 mg [cite: 60].", alert: "Agranulocitosis (exige control hematológico), miocarditis, convulsiones, íleo paralítico[cite: 62]." },
+        { name: "Aripiprazol", family: "Antipsicótico Atípico", class: "2da Gen (Atípico)", mech: "Agonista parcial D2, D3 y 5HT1A; antagonista 5HT2A y 5HT7. 'Estabiliza' transmisión[cite: 63, 64].", pres: "Marcas: ABILIFY. Tab 10, 15, 30 mg[cite: 64].", dose: "Inicial: 10-15 mg/día. Máxima: 30 mg/día[cite: 65, 66].", alert: "Empeoramiento control impulsos (ludopatía). Perfil metabólico favorable[cite: 67]." },
+
+        // ANSIOLÍTICOS E HIPNÓTICOS
+        { name: "Lorazepam", family: "Benzodiacepina", class: "Benzo", mech: "Modulador alostérico positivo (PAM) del receptor GABAA. Facilita flujo cloruro[cite: 70, 71].", pres: "Marcas: ATIVAN. Tab 1, 2 mg[cite: 71, 72].", dose: "Usual: 2-6 mg/día. Hipnótico: 1-4 mg [cite: 72, 73].", alert: "Riesgo dependencia, depresión respiratoria, caídas en ancianos (fracturas)[cite: 74]." },
+        { name: "Clonazepam", family: "Benzodiacepina", class: "Benzo", mech: "Agonista sitio PAM receptor GABAA, amplificando acción inhibitoria GABA[cite: 76].", pres: "Marcas: RIVOTRIL. Tab 0.5, 2 mg; Sol oral (gotas)[cite: 77, 78].", dose: "Pánico: hasta 1-2 mg/día. Convulsiones máx: 20 mg/día [cite: 78, 79].", alert: "Tolerancia clínica, síndrome abstinencia brusco, depresión SNC[cite: 80]." },
+        { name: "Midazolam", family: "Benzodiacepina", class: "Benzo", mech: "PAM receptor GABAA. Acción corta[cite: 80, 81].", pres: "Marcas: DORMICUM. Tab 7.5 mg; Inyectables varios[cite: 81, 82].", dose: "Sedación IV: 2.5 mg. Premedicación IM: 5 mg [cite: 82, 83].", alert: "Paro cardíaco y depresión respiratoria profunda en inyección IV rápida[cite: 84]." },
+
+        // ESTABILIZADORES
+        { name: "Ácido Valproico / Divalproato", family: "Estabilizador", class: "Anticonvulsivante", mech: "Bloqueador canales sodio VSSC dependiente de uso. Inhibe enzimas metabólicas GABA[cite: 88, 89].", pres: "Marcas: DEPAKENE, VALCOTE. Cap/Tab 250, 500 mg[cite: 90, 91].", dose: "Inicial: 10-15 mg/kg/día. Máximo 60 mg/kg/día [cite: 91, 92].", alert: "Hepatotoxicidad, teratogenicidad (defectos tubo neural), trombocitopenia[cite: 93]." },
+        { name: "Litio", family: "Estabilizador", class: "Clásico", mech: "Inhibe inositol monofosfatasa y enzima GSK-3 (neuroprotector y antimaníaco)[cite: 94, 95].", pres: "Marcas: CARBOLIT. Tab 300 mg y Lib Prol 450 mg [cite: 95, 96].", dose: "Mantenimiento: 900-1800 mg/día guiado por litemia [cite: 97, 98].", alert: "Intoxicación letal (margen estrecho), hipotiroidismo, anomalía de Ebstein (fetal)[cite: 100]." }
+    ];
+
+    // Preguntas ampliadas
+    const questions = [
+        { q: "Paciente presenta priapismo tras iniciar un psicofármaco para el insomnio. ¿Cuál es el agente causal más probable?", options: ["Sertralina", "Trazodona", "Haloperidol", "Lorazepam"], answer: 1, exp: "La Trazodona bloquea receptores alfa-1 adrenérgicos, lo que puede causar hipotensión ortostática y priapismo como emergencia médica[cite: 21, 26]." },
+        { q: "¿Qué antipsicótico se considera el 'Gold Standard' en esquizofrenia refractaria pero requiere control hematológico estricto?", options: ["Risperidona", "Olanzapina", "Clozapina", "Aripiprazol"], answer: 2, exp: "La Clozapina requiere control por el alto riesgo de agranulocitosis, además de vigilar miocarditis[cite: 58, 62]." },
+        { q: "Mecanismo que diferencia a la Sertralina de la Fluoxetina, haciéndola útil en depresión con síntomas psicóticos:", options: ["Fijación a receptores sigma-1", "Fuerte efecto antihistamínico", "Ausencia de efecto sobre transportador de dopamina", "Agonismo de receptores D3"], answer: 0, exp: "La Sertralina tiene fijación a receptores sigma-1, característica útil en perfiles psicóticos[cite: 11, 12]." },
+        { q: "¿Cuál es una alerta crítica asociada al uso de Ácido Valproico en mujeres gestantes?", options: ["Anomalía de Ebstein", "Defectos del tubo neural", "Agranulocitosis fetal", "Priapismo neonatal"], answer: 1, exp: "El Ácido Valproico es altamente teratogénico, asociándose principalmente a defectos del tubo neural[cite: 93]. El Litio se asocia a la anomalía de Ebstein[cite: 100]." },
+        { q: "Paciente joven inicia tratamiento antidepresivo y a los pocos días presenta convulsiones. El psiquiatra nota que el fármaco usado carece de efectos serotoninérgicos. ¿Qué medicamento es?", options: ["Escitalopram", "Quetiapina", "Bupropion", "Litio"], answer: 2, exp: "El Bupropion (NDRI) disminuye el umbral epiléptico y está contraindicado en pacientes con historia convulsiva[cite: 28, 31, 32]." },
+        { q: "Antipsicótico atípico con potente antagonismo 5HT2C, H1 y a1, conocido por generar alto riesgo de síndrome metabólico y diabetes tipo 2:", options: ["Aripiprazol", "Haloperidol", "Olanzapina", "Risperidona"], answer: 2, exp: "La Olanzapina causa aumento de peso considerable y tiene un perfil de alto riesgo metabólico[cite: 46, 47, 51]." },
+        { q: "Fármaco cuyo metabolito activo inhibe el transportador NET de norepinefrina, otorgándole un perfil clínico antidepresivo adicional:", options: ["Quetiapina", "Clozapina", "Fluoxetina", "Lorazepam"], answer: 0, exp: "El metabolito de la Quetiapina, la norquetiapina, es un potente inhibidor del NET[cite: 52]." },
+        { q: "Benzodiacepina de acción corta con alerta crítica de riesgo de paro cardíaco si se administra en inyección IV rápida:", options: ["Clonazepam", "Lorazepam", "Midazolam", "Trazodona"], answer: 2, exp: "El Midazolam IV rápido puede generar depresión respiratoria profunda y paro cardíaco[cite: 84]." },
+        { q: "Antipsicótico atípico que actúa como AGONISTA PARCIAL de receptores D2 y D3, útil por su perfil metabólico favorable:", options: ["Aripiprazol", "Risperidona", "Olanzapina", "Haloperidol"], answer: 0, exp: "El Aripiprazol es un agonista parcial ('estabilizador' dopaminérgico) y tiene bajo aumento de peso[cite: 63, 64, 67]." }
+    ];
+
+    function switchTab(tabId) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    function renderCards() {
+        const filter = document.getElementById('filter-family').value;
+        const container = document.getElementById('cards-container');
+        container.innerHTML = '';
+
+        drugs.filter(d => filter === 'all' || d.family === filter).forEach((drug, index) => {
+            container.innerHTML += `
+                <div class="card">
+                    <div class="card-header">
+                        <h3>${drug.name}</h3>
+                        <span class="card-class">${drug.class}</span>
+                    </div>
+                    <div class="data-row"><span class="data-label">Categoría:</span> ${drug.family}</div>
+                    <button class="reveal-btn" onclick="toggleSingle('detail-${index}')">Mostrar Perfil Clínico</button>
+                    <div class="hidden-content" id="detail-${index}">
+                        <div class="data-row"><span class="data-label">Mecanismo:</span> ${drug.mech}</div>
+                        <div class="data-row"><span class="data-label">Presentación:</span> ${drug.pres}</div>
+                        <div class="data-row"><span class="data-label">Dosis:</span> ${drug.dose}</div>
+                        <div class="alert-box"><strong>⚠️ Alertas:</strong> ${drug.alert}</div>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function toggleSingle(id) {
+        const el = document.getElementById(id);
+        el.classList.toggle('show');
+    }
+
+    let allRevealed = false;
+    function toggleAllCards() {
+        allRevealed = !allRevealed;
+        const btn = document.getElementById('toggle-all-btn');
+        btn.innerText = allRevealed ? "Ocultar toda la información" : "Mostrar toda la información";
+        document.querySelectorAll('.hidden-content').forEach(el => {
+            allRevealed ? el.classList.add('show') : el.classList.remove('show');
+        });
+    }
+
+    let currentQ = null;
+    function generateRandomQuestion() {
+        const qText = document.getElementById('q-text');
+        const qOptions = document.getElementById('q-options');
+        const qFeedback = document.getElementById('q-feedback');
+        
+        qFeedback.style.display = 'none';
+        currentQ = questions[Math.floor(Math.random() * questions.length)];
+        
+        qText.innerHTML = `<strong>Caso / Mecanismo:</strong><br>${currentQ.q}`;
+        qOptions.innerHTML = '';
+        
+        currentQ.options.forEach((opt, index) => {
+            const btn = document.createElement('button');
+            btn.className = 'opt-btn';
+            btn.innerText = opt;
+            btn.onclick = () => checkAnswer(index, btn);
+            qOptions.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(selectedIndex, btnElement) {
+        const qFeedback = document.getElementById('q-feedback');
+        const options = document.querySelectorAll('.opt-btn');
+        options.forEach(b => b.disabled = true);
+        
+        if(selectedIndex === currentQ.answer) {
+            btnElement.classList.add('correct');
+            qFeedback.style.backgroundColor = 'rgba(16, 185, 129, 0.1)';
+            qFeedback.style.color = '#34d399';
+            qFeedback.style.borderLeft = '3px solid var(--success)';
+            qFeedback.innerHTML = `<strong>¡Correcto!</strong> ${currentQ.exp}`;
+        } else {
+            btnElement.classList.add('wrong');
+            options[currentQ.answer].classList.add('correct');
+            qFeedback.style.backgroundColor = 'rgba(239, 68, 68, 0.1)';
+            qFeedback.style.color = '#fca5a5';
+            qFeedback.style.borderLeft = '3px solid var(--danger)';
+            qFeedback.innerHTML = `<strong>Incorrecto.</strong> ${currentQ.exp}`;
+        }
+        qFeedback.style.display = 'block';
+    }
+
+    // Inicializar app
+    renderCards();
+</script>
+</body>
+</html>
